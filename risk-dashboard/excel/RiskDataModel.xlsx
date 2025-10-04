@@ -1,0 +1,12 @@
+# This is a placeholder for the Excel file
+# In a real implementation, this would be a binary Excel file
+# The actual Excel file would contain:
+# - PQ_Staging sheet with Power Query connections
+# - Model_Trades and Model_Prices sheets with normalized data
+# - KPIs sheet with calculated fields
+# - Config sheet with parameters
+# - Data_Dictionary sheet with field definitions
+# - Named ranges for data tables
+
+# For demonstration purposes, I'll create a CSV version that can be imported into Excel
+# and provide the Power Query M code and formulas

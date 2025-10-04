@@ -1,0 +1,13 @@
+instrument_id,name,asset_class,tick_size,bbg_or_ticker,multiplier
+AAPL,Apple Inc,Equity,0.01,AAPL,1
+MSFT,Microsoft Corporation,Equity,0.01,MSFT,1
+TSLA,Tesla Inc,Equity,0.01,TSLA,1
+EURUSD,EUR/USD Spot,Currency,0.0001,EURUSD=X,100000
+GBPUSD,GBP/USD Spot,Currency,0.0001,GBPUSD=X,100000
+USDJPY,USD/JPY Spot,Currency,0.01,USDJPY=X,100000
+CL,Crude Oil WTI,Commodity,0.01,CL=F,1000
+GC,Gold Futures,Commodity,0.1,GC=F,100
+ES,S&P 500 E-mini,Equity,0.25,ES=F,50
+NQ,Nasdaq 100 E-mini,Equity,0.25,NQ=F,20
+ZN,10-Year Treasury Note,Interest Rate,0.015625,ZN=F,1000
+TY,30-Year Treasury Bond,Interest Rate,0.03125,TY=F,1000

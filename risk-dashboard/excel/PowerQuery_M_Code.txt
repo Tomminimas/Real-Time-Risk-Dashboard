@@ -1,0 +1,167 @@
+// Power Query M Code for Risk Dashboard Data Model
+// Copy this code into Power Query Editor in Excel
+
+// PQ_Staging - Main data loading query
+let
+    // Load trades data
+    TradesSource = Csv.Document(File.Contents("data/live/trades_live.csv"),[Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    TradesPromotedHeaders = Table.PromoteHeaders(TradesSource, [PromoteAllScalars=true]),
+    TradesChangedType = Table.TransformColumnTypes(TradesPromotedHeaders,{
+        {"trade_id", type text}, 
+        {"asof_time", type datetime}, 
+        {"desk", type text}, 
+        {"trader", type text}, 
+        {"counterparty_id", type text}, 
+        {"instrument_id", type text}, 
+        {"asset_class", type text}, 
+        {"side", type text}, 
+        {"quantity", type number}, 
+        {"trade_price", type number}, 
+        {"ccy", type text}, 
+        {"notional_ccy", type number}, 
+        {"settle_date", type date}, 
+        {"status", type text}, 
+        {"limit_bucket", type text}
+    }),
+    
+    // Load prices data
+    PricesSource = Csv.Document(File.Contents("data/live/prices_live.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    PricesPromotedHeaders = Table.PromoteHeaders(PricesSource, [PromoteAllScalars=true]),
+    PricesChangedType = Table.TransformColumnTypes(PricesPromotedHeaders,{
+        {"asof_time", type datetime}, 
+        {"instrument_id", type text}, 
+        {"mark_price", type number}, 
+        {"px_source", type text}
+    }),
+    
+    // Load instruments data
+    InstrumentsSource = Csv.Document(File.Contents("data/seed/instruments.csv"),[Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    InstrumentsPromotedHeaders = Table.PromoteHeaders(InstrumentsSource, [PromoteAllScalars=true]),
+    InstrumentsChangedType = Table.TransformColumnTypes(InstrumentsPromotedHeaders,{
+        {"instrument_id", type text}, 
+        {"name", type text}, 
+        {"asset_class", type text}, 
+        {"tick_size", type number}, 
+        {"bbg_or_ticker", type text}, 
+        {"multiplier", type number}
+    }),
+    
+    // Load counterparties data
+    CounterpartiesSource = Csv.Document(File.Contents("data/seed/counterparties.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    CounterpartiesPromotedHeaders = Table.PromoteHeaders(CounterpartiesSource, [PromoteAllScalars=true]),
+    CounterpartiesChangedType = Table.TransformColumnTypes(CounterpartiesPromotedHeaders,{
+        {"counterparty_id", type text}, 
+        {"name", type text}, 
+        {"rating", type text}, 
+        {"country", type text}
+    }),
+    
+    // Load limits data
+    LimitsSource = Csv.Document(File.Contents("data/seed/limits.csv"),[Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    LimitsPromotedHeaders = Table.PromoteHeaders(LimitsSource, [PromoteAllScalars=true]),
+    LimitsChangedType = Table.TransformColumnTypes(LimitsPromotedHeaders,{
+        {"scope", type text}, 
+        {"scope_id", type text}, 
+        {"metric", type text}, 
+        {"limit_value", type number}, 
+        {"limit_bucket", type text}
+    }),
+    
+    // Combine all data sources
+    CombinedData = Table.Combine({
+        Table.AddColumn(TradesChangedType, "Data_Type", each "Trades"),
+        Table.AddColumn(PricesChangedType, "Data_Type", each "Prices"),
+        Table.AddColumn(InstrumentsChangedType, "Data_Type", each "Instruments"),
+        Table.AddColumn(CounterpartiesChangedType, "Data_Type", each "Counterparties"),
+        Table.AddColumn(LimitsChangedType, "Data_Type", each "Limits")
+    })
+in
+    CombinedData
+
+// Model_Trades - Normalized trades with joins
+let
+    Source = Csv.Document(File.Contents("data/live/trades_live.csv"),[Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    ChangedType = Table.TransformColumnTypes(PromotedHeaders,{
+        {"trade_id", type text}, 
+        {"asof_time", type datetime}, 
+        {"desk", type text}, 
+        {"trader", type text}, 
+        {"counterparty_id", type text}, 
+        {"instrument_id", type text}, 
+        {"asset_class", type text}, 
+        {"side", type text}, 
+        {"quantity", type number}, 
+        {"trade_price", type number}, 
+        {"ccy", type text}, 
+        {"notional_ccy", type number}, 
+        {"settle_date", type date}, 
+        {"status", type text}, 
+        {"limit_bucket", type text}
+    }),
+    
+    // Join with instruments
+    InstrumentsSource = Csv.Document(File.Contents("data/seed/instruments.csv"),[Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    InstrumentsPromotedHeaders = Table.PromoteHeaders(InstrumentsSource, [PromoteAllScalars=true]),
+    InstrumentsChangedType = Table.TransformColumnTypes(InstrumentsPromotedHeaders,{
+        {"instrument_id", type text}, 
+        {"name", type text}, 
+        {"asset_class", type text}, 
+        {"tick_size", type number}, 
+        {"bbg_or_ticker", type text}, 
+        {"multiplier", type number}
+    }),
+    
+    JoinedWithInstruments = Table.NestedJoin(ChangedType, {"instrument_id"}, InstrumentsChangedType, {"instrument_id"}, "Instruments", JoinKind.LeftOuter),
+    ExpandedInstruments = Table.ExpandTableColumn(JoinedWithInstruments, "Instruments", {"name", "multiplier", "tick_size"}, {"instrument_name", "multiplier", "tick_size"}),
+    
+    // Join with counterparties
+    CounterpartiesSource = Csv.Document(File.Contents("data/seed/counterparties.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    CounterpartiesPromotedHeaders = Table.PromoteHeaders(CounterpartiesSource, [PromoteAllScalars=true]),
+    CounterpartiesChangedType = Table.TransformColumnTypes(CounterpartiesPromotedHeaders,{
+        {"counterparty_id", type text}, 
+        {"name", type text}, 
+        {"rating", type text}, 
+        {"country", type text}
+    }),
+    
+    JoinedWithCounterparties = Table.NestedJoin(ExpandedInstruments, {"counterparty_id"}, CounterpartiesChangedType, {"counterparty_id"}, "Counterparties", JoinKind.LeftOuter),
+    ExpandedCounterparties = Table.ExpandTableColumn(JoinedWithCounterparties, "Counterparties", {"name", "rating", "country"}, {"counterparty_name", "counterparty_rating", "counterparty_country"}),
+    
+    // Add calculated columns
+    AddedSignedQuantity = Table.AddColumn(ExpandedCounterparties, "signed_qty", each if [side] = "BUY" then [quantity] else -[quantity], type number),
+    AddedExposure = Table.AddColumn(AddedSignedQuantity, "exposure", each [signed_qty] * [multiplier] * [trade_price], type number)
+in
+    AddedExposure
+
+// Model_Prices - Latest prices with joins
+let
+    Source = Csv.Document(File.Contents("data/live/prices_live.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    ChangedType = Table.TransformColumnTypes(PromotedHeaders,{
+        {"asof_time", type datetime}, 
+        {"instrument_id", type text}, 
+        {"mark_price", type number}, 
+        {"px_source", type text}
+    }),
+    
+    // Get latest price for each instrument
+    GroupedByInstrument = Table.Group(ChangedType, {"instrument_id"}, {{"Latest_Price", each Table.Max(_, "asof_time"), type table}}),
+    ExpandedLatestPrice = Table.ExpandTableColumn(GroupedByInstrument, "Latest_Price", {"asof_time", "mark_price", "px_source"}, {"latest_time", "mark_price", "px_source"}),
+    
+    // Join with instruments
+    InstrumentsSource = Csv.Document(File.Contents("data/seed/instruments.csv"),[Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    InstrumentsPromotedHeaders = Table.PromoteHeaders(InstrumentsSource, [PromoteAllScalars=true]),
+    InstrumentsChangedType = Table.TransformColumnTypes(InstrumentsPromotedHeaders,{
+        {"instrument_id", type text}, 
+        {"name", type text}, 
+        {"asset_class", type text}, 
+        {"tick_size", type number}, 
+        {"bbg_or_ticker", type text}, 
+        {"multiplier", type number}
+    }),
+    
+    JoinedWithInstruments = Table.NestedJoin(ExpandedLatestPrice, {"instrument_id"}, InstrumentsChangedType, {"instrument_id"}, "Instruments", JoinKind.LeftOuter),
+    ExpandedInstruments = Table.ExpandTableColumn(JoinedWithInstruments, "Instruments", {"name", "asset_class", "multiplier"}, {"instrument_name", "asset_class", "multiplier"})
+in
+    ExpandedInstruments

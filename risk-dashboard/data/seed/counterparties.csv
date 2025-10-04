@@ -1,0 +1,16 @@
+counterparty_id,name,rating,country
+CP001,JPMorgan Chase & Co,AA,USA
+CP002,Bank of America Corp,A,USA
+CP003,Wells Fargo & Company,A,USA
+CP004,Goldman Sachs Group Inc,AA,USA
+CP005,Morgan Stanley,AA,USA
+CP006,Citigroup Inc,A,USA
+CP007,Deutsche Bank AG,BBB,Germany
+CP008,Barclays PLC,A,UK
+CP009,HSBC Holdings PLC,AA,UK
+CP010,UBS Group AG,AA,Switzerland
+CP011,Credit Suisse Group AG,BBB,Switzerland
+CP012,BNP Paribas SA,A,France
+CP013,Societe Generale SA,BBB,France
+CP014,ING Groep NV,A,Netherlands
+CP015,Royal Bank of Canada,AA,Canada

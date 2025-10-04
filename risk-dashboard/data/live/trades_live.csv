@@ -1,0 +1,6 @@
+trade_id,asof_time,desk,trader,counterparty_id,instrument_id,asset_class,side,quantity,trade_price,ccy,notional_ccy,settle_date,status,limit_bucket
+T001,2024-01-15 09:30:00,Equity_Desk,TR001,CP001,AAPL,Equity,BUY,1000,150.25,USD,150250,2024-01-17,ACTIVE,Medium
+T002,2024-01-15 09:31:00,Equity_Desk,TR001,CP002,MSFT,Equity,SELL,500,380.50,USD,190250,2024-01-17,ACTIVE,Medium
+T003,2024-01-15 09:32:00,FX_Desk,TR002,CP003,EURUSD,Currency,BUY,100000,1.0850,USD,108500,2024-01-17,ACTIVE,Medium
+T004,2024-01-15 09:33:00,Commodity_Desk,TR003,CP004,CL,Commodity,SELL,10,75.25,USD,75250,2024-01-17,ACTIVE,Medium
+T005,2024-01-15 09:34:00,Equity_Desk,TR001,CP005,TSLA,Equity,BUY,200,240.75,USD,48150,2024-01-17,ACTIVE,Medium

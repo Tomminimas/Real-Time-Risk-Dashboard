@@ -1,0 +1,300 @@
+// Tableau Dashboard Specifications for Risk Dashboard
+// This document describes the layout and functionality of each dashboard
+
+// =============================================================================
+// DASHBOARD 1: OVERVIEW
+// =============================================================================
+// Purpose: High-level portfolio KPIs and breach monitoring
+// Layout: 3x3 grid
+
+// Row 1: Key Metrics (3 columns)
+// - Total Portfolio Exposure (KPI card)
+// - Total Portfolio PnL (KPI card) 
+// - Portfolio VaR (KPI card)
+
+// Row 2: Breach Monitoring (3 columns)
+// - Breach Count (KPI card)
+// - Breach Rate % (KPI card)
+// - Breach Banner (Alert text)
+
+// Row 3: Exposure Heatmap (3 columns spanning)
+// - Heat map by Desk/Instrument
+// - Color: Exposure amount
+// - Size: VaR amount
+
+// Filters:
+// - Date Range (Last 24 hours, Last 7 days, Last 30 days)
+// - Desk (Multi-select)
+// - Asset Class (Multi-select)
+// - Alert Level (High, Medium, Low)
+
+// Actions:
+// - Click on heatmap cell → Navigate to Limits & Breaches dashboard
+// - Click on KPI card → Navigate to relevant drilldown dashboard
+
+// =============================================================================
+// DASHBOARD 2: LIMITS & BREACHES
+// =============================================================================
+// Purpose: Detailed limit monitoring and breach analysis
+// Layout: 2x2 grid
+
+// Top Left: Breach Summary Table
+// Columns: Scope, Scope ID, Metric, Current Value, Limit Value, Breach %, Status
+// Sort: By breach severity
+// Color: Red for breaches, Yellow for near breaches
+
+// Top Right: Breach Trend Chart
+// X-axis: Time (last 24 hours)
+// Y-axis: Breach count
+// Line chart showing breach frequency over time
+
+// Bottom Left: Limit Utilization Chart
+// X-axis: Scope ID
+// Y-axis: Utilization % (Current Value / Limit Value * 100)
+// Bar chart with 80% and 100% reference lines
+
+// Bottom Right: Breach Distribution
+// Pie chart showing breaches by:
+// - Scope (Desk, Trader, Counterparty, Instrument)
+// - Metric (Exposure, VaR, PnL)
+// - Limit Bucket (High, Medium, Low)
+
+// Filters:
+// - Scope Type (Desk, Trader, Counterparty, Instrument)
+// - Metric Type (Exposure, VaR, PnL)
+// - Limit Bucket (High, Medium, Low)
+// - Breach Status (Breach, Near Breach, OK)
+
+// Actions:
+// - Click on table row → Navigate to Trader/Desk Drilldown
+// - Click on chart element → Filter other charts
+
+// =============================================================================
+// DASHBOARD 3: TRADER/DESK DRILLDOWN
+// =============================================================================
+// Purpose: Detailed analysis by trader and desk
+// Layout: 2x3 grid
+
+// Top Row: Trader Performance (3 columns)
+// - Trader PnL Waterfall Chart
+// - Trader Exposure Bar Chart
+// - Trader VaR Comparison
+
+// Middle Row: Desk Analysis (3 columns)
+// - Desk Exposure by Asset Class (Stacked Bar)
+// - Desk PnL Trend (Line Chart)
+// - Desk Risk Metrics (Table)
+
+// Bottom Row: Recent Activity (3 columns spanning)
+// - Last 10 Trades Table
+// Columns: Time, Trader, Instrument, Side, Quantity, Price, PnL
+// - Trade Activity Timeline
+// - Position Changes Chart
+
+// Filters:
+// - Trader (Multi-select)
+// - Desk (Multi-select)
+// - Time Range (Last hour, Last 4 hours, Last day)
+// - Asset Class (Multi-select)
+
+// Actions:
+// - Click on trader → Filter to that trader
+// - Click on trade → Navigate to Instrument Detail
+// - Click on desk → Filter to that desk
+
+// =============================================================================
+// DASHBOARD 4: COUNTERPARTY RISK
+// =============================================================================
+// Purpose: Counterparty exposure and concentration analysis
+// Layout: 2x2 grid
+
+// Top Left: Exposure by Counterparty
+// - Bar chart: Counterparty vs Total Exposure
+// - Color: By credit rating
+// - Sort: By exposure amount (descending)
+
+// Top Right: Exposure by Rating
+// - Pie chart: Exposure distribution by credit rating
+// - Show percentages and absolute amounts
+
+// Bottom Left: Country Concentration
+// - Map or bar chart: Exposure by country
+// - Color intensity: Total exposure amount
+
+// Bottom Right: Counterparty Risk Metrics
+// Table with columns:
+// - Counterparty Name
+// - Credit Rating
+// - Total Exposure
+// - Exposure % of Portfolio
+// - Number of Trades
+// - Average Trade Size
+// - Days Since Last Trade
+
+// Filters:
+// - Credit Rating (Multi-select)
+// - Country (Multi-select)
+// - Exposure Threshold (Slider)
+// - Time Range
+
+// Actions:
+// - Click on counterparty → Filter to that counterparty
+// - Click on country → Filter to that country
+// - Click on rating → Filter to that rating
+
+// =============================================================================
+// DASHBOARD 5: INSTRUMENT DETAIL
+// =============================================================================
+// Purpose: Detailed analysis of individual instruments
+// Layout: 2x3 grid
+
+// Top Left: Price Chart
+// - Line chart: Mark Price over time (last 24 hours)
+// - Secondary axis: Trade Price points
+// - Show bid/ask spread if available
+
+// Top Middle: Trade Ladder
+// - Table: Recent trades for selected instrument
+// Columns: Time, Side, Quantity, Price, Trader, PnL
+// - Sort: By time (most recent first)
+
+// Top Right: Position Summary
+// - KPI cards: Current Position, Exposure, PnL, VaR
+// - Position by Trader (small bar chart)
+
+// Bottom Left: PnL Attribution
+// - Waterfall chart: PnL breakdown by trade
+// - Show cumulative PnL over time
+
+// Bottom Middle: Risk Metrics
+// - Gauge charts: VaR, Exposure, Volatility
+// - Show current vs historical values
+
+// Bottom Right: Market Data
+// - Table: Current market data
+// Columns: Bid, Ask, Last, Volume, Open Interest
+// - Update frequency indicator
+
+// Filters:
+// - Instrument (Dropdown)
+// - Time Range (Last hour, Last 4 hours, Last day)
+// - Trader (Multi-select)
+
+// Actions:
+// - Click on price chart → Show trade details for that time
+// - Click on trade → Highlight in other charts
+// - Click on trader → Filter to that trader
+
+// =============================================================================
+// DASHBOARD 6: STRESS TESTING
+// =============================================================================
+// Purpose: Scenario analysis and stress testing
+// Layout: 2x2 grid
+
+// Top Left: Scenario Selection
+// - Parameter controls for stress scenarios:
+//   * Market Shock % (slider: -50% to +50%)
+//   * Volatility Multiplier (slider: 1x to 5x)
+//   * Correlation Increase (slider: 0% to 100%)
+//   * Liquidity Impact (slider: 0% to 100%)
+
+// Top Right: Scenario Results
+// - KPI cards showing impact:
+//   * Portfolio PnL Impact
+//   * VaR Impact
+//   * Breach Count Impact
+//   * Liquidity Impact
+
+// Bottom Left: Scenario Comparison
+// - Bar chart comparing multiple scenarios
+// - Show PnL impact by scenario
+// - Include baseline scenario
+
+// Bottom Right: Sensitivity Analysis
+// - Heat map showing sensitivity to different factors
+// - X-axis: Market factors
+// - Y-axis: Instruments/Desks
+// - Color: Sensitivity magnitude
+
+// Filters:
+// - Scenario Type (Predefined scenarios)
+// - Asset Class (Multi-select)
+// - Desk (Multi-select)
+
+// Actions:
+// - Change scenario parameters → Update all calculations
+// - Click on scenario → Apply to other dashboards
+// - Export scenario results
+
+// =============================================================================
+// DASHBOARD 7: REGULATORY REPORTING
+// =============================================================================
+// Purpose: Regulatory compliance and reporting
+// Layout: 2x2 grid
+
+// Top Left: Regulatory Limits
+// - Table: Regulatory limit compliance
+// Columns: Limit Type, Current Value, Limit, Utilization %, Status
+// - Color coding for compliance status
+
+// Top Right: Risk Metrics Summary
+// - KPI cards: VaR, Expected Shortfall, Stress VaR
+// - Show regulatory vs internal calculations
+
+// Bottom Left: Concentration Limits
+// - Charts showing concentration by:
+//   * Single name exposure
+//   * Sector exposure
+//   * Geographic exposure
+// - Show limits and current levels
+
+// Bottom Right: Reporting Summary
+// - Table: Key regulatory metrics
+// - Export functionality
+// - Last updated timestamp
+
+// Filters:
+// - Reporting Period (Daily, Weekly, Monthly)
+// - Jurisdiction (US, EU, UK, etc.)
+// - Limit Type (Regulatory, Internal)
+
+// Actions:
+// - Export to Excel/PDF
+// - Schedule automated reports
+// - Navigate to detailed compliance dashboard
+
+// =============================================================================
+// COMMON ELEMENTS ACROSS ALL DASHBOARDS
+// =============================================================================
+
+// Header:
+// - Dashboard title
+// - Last refresh timestamp
+// - Data source indicator
+// - Alert status indicator
+
+// Footer:
+// - Disclaimer text
+// - Contact information
+// - Version number
+
+// Navigation:
+// - Dashboard selector (tabs or sidebar)
+// - Breadcrumb navigation
+// - Quick filters panel
+
+// Interactivity:
+// - Tooltips with detailed information
+// - Cross-filtering between charts
+// - Drill-down capabilities
+// - Export functionality
+
+// Mobile Responsiveness:
+// - Responsive layout for tablets
+// - Simplified mobile view
+// - Touch-friendly controls
+
+// Performance:
+// - Incremental refresh on asof_time
+// - Extract optimization
+// - Caching for frequently accessed data

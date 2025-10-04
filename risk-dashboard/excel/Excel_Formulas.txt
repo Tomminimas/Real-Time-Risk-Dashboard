@@ -1,0 +1,106 @@
+// Excel Formulas for Risk Dashboard KPI Calculations
+// Copy these formulas into the respective cells in Excel
+
+// KPIs Sheet Formulas:
+
+// Position Calculation (Column B)
+// =SUMIFS(Model_Trades[signed_qty], Model_Trades[instrument_id], A2)
+// Where A2 contains the instrument_id
+
+// Exposure Calculation (Column C)
+// =SUMIFS(Model_Trades[exposure], Model_Trades[instrument_id], A2)
+// Alternative: =SUMIFS(Model_Trades[signed_qty], Model_Trades[instrument_id], A2) * 
+//               VLOOKUP(A2, Model_Prices, 3, FALSE) * 
+//               VLOOKUP(A2, Model_Instruments, 6, FALSE)
+
+// PnL Unrealized Calculation (Column D)
+// =SUMIFS(Model_Trades[signed_qty], Model_Trades[instrument_id], A2) * 
+// VLOOKUP(A2, Model_Instruments, 6, FALSE) * 
+// (VLOOKUP(A2, Model_Prices, 3, FALSE) - AVERAGEIFS(Model_Trades[trade_price], Model_Trades[instrument_id], A2))
+
+// VaR 95% Calculation (Column E)
+// =1.65 * 0.02 * ABS(C2)
+// Where C2 is the exposure value
+
+// Limit Breach Check (Column F)
+// =IF(ABS(C2) > VLOOKUP(A2, Model_Limits, 4, FALSE), "BREACH", "OK")
+// Where C2 is the exposure value
+
+// Named Ranges to Create:
+// tbl_KPIs: KPIs sheet data range
+// tbl_TradesWide: Model_Trades sheet data range  
+// tbl_PricesHist: Model_Prices sheet data range
+// tbl_Instruments: Instruments data range
+// tbl_Counterparties: Counterparties data range
+// tbl_Limits: Limits data range
+
+// Config Sheet Formulas:
+
+// Lambda Parameter (Cell B2)
+// =0.94
+
+// Refresh Interval (Cell B3)
+// =30
+
+// Lookback Days (Cell B4)
+// =1
+
+// VaR Confidence Level (Cell B5)
+// =0.95
+
+// Data Dictionary Sheet Content:
+// Field Name | Data Type | Description | Source Table
+// trade_id | Text | Unique trade identifier | trades_live
+// asof_time | DateTime | Trade execution time | trades_live
+// desk | Text | Trading desk name | trades_live
+// trader | Text | Trader identifier | trades_live
+// counterparty_id | Text | Counterparty identifier | trades_live
+// instrument_id | Text | Financial instrument identifier | trades_live
+// asset_class | Text | Asset class (Equity, Currency, etc.) | trades_live
+// side | Text | Trade side (BUY/SELL) | trades_live
+// quantity | Number | Trade quantity | trades_live
+// trade_price | Number | Trade execution price | trades_live
+// ccy | Text | Currency code | trades_live
+// notional_ccy | Number | Notional amount in currency | trades_live
+// settle_date | Date | Settlement date | trades_live
+// status | Text | Trade status | trades_live
+// limit_bucket | Text | Risk limit bucket | trades_live
+// mark_price | Number | Current market price | prices_live
+// px_source | Text | Price source | prices_live
+// name | Text | Instrument/counterparty name | instruments/counterparties
+// rating | Text | Counterparty credit rating | counterparties
+// country | Text | Counterparty country | counterparties
+// tick_size | Number | Minimum price increment | instruments
+// multiplier | Number | Contract multiplier | instruments
+// scope | Text | Limit scope (DESK, TRADER, etc.) | limits
+// scope_id | Text | Scope identifier | limits
+// metric | Text | Risk metric name | limits
+// limit_value | Number | Limit threshold | limits
+
+// Pivot Table Formulas for Summary Views:
+
+// Total Exposure by Desk:
+// =SUMIFS(tbl_TradesWide[exposure], tbl_TradesWide[desk], "Equity_Desk")
+
+// Total PnL by Trader:
+// =SUMIFS(tbl_TradesWide[pnl_unrealized], tbl_TradesWide[trader], "TR001")
+
+// Limit Breach Count:
+// =COUNTIFS(tbl_KPIs[is_breach], "TRUE")
+
+// Breach Percentage:
+// =COUNTIFS(tbl_KPIs[is_breach], "TRUE") / COUNT(tbl_KPIs[is_breach])
+
+// Conditional Formatting Rules:
+// 1. Exposure > $10M: Red background
+// 2. PnL < -$1M: Red background  
+// 3. VaR > $5M: Yellow background
+// 4. Limit Breach = TRUE: Red background with white text
+
+// Data Validation Lists:
+// Desk: Equity_Desk, FX_Desk, Commodity_Desk, Interest_Rate_Desk
+// Trader: TR001, TR002, TR003, TR004, TR005
+// Asset Class: Equity, Currency, Commodity, Interest Rate
+// Side: BUY, SELL
+// Status: ACTIVE, CANCELLED, SETTLED
+// Limit Bucket: High, Medium, Low

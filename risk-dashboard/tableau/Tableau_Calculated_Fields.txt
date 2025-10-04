@@ -1,0 +1,182 @@
+// Tableau Calculated Fields for Risk Dashboard
+// Copy these formulas into Tableau Desktop to create calculated fields
+
+// Position Calculation
+// Field Name: Position
+// Formula: SUM(IF [Side] = "BUY" THEN [Quantity] ELSE -[Quantity] END)
+
+// Exposure Calculation  
+// Field Name: Exposure
+// Formula: [Position] * [Multiplier] * [Mark Price]
+
+// PnL Unrealized Calculation
+// Field Name: PnL Unrealized
+// Formula: [Position] * [Multiplier] * ([Mark Price] - [Trade Price])
+
+// VaR 95% Calculation
+// Field Name: VaR 95%
+// Formula: 1.65 * 0.02 * ABS([Exposure])
+
+// Limit Breach Flag
+// Field Name: Limit Breach
+// Formula: IF ABS([Exposure]) > [Limit Value] THEN "BREACH" ELSE "OK" END
+
+// Breach Percentage
+// Field Name: Breach %
+// Formula: SUM(IF [Limit Breach] = "BREACH" THEN 1 ELSE 0 END) / COUNT([Limit Breach])
+
+// Total Exposure by Desk
+// Field Name: Desk Exposure
+// Formula: {FIXED [Desk]: SUM([Exposure])}
+
+// Total PnL by Trader
+// Field Name: Trader PnL
+// Formula: {FIXED [Trader]: SUM([PnL Unrealized])}
+
+// Exposure Concentration
+// Field Name: Exposure %
+// Formula: [Exposure] / TOTAL([Exposure])
+
+// Risk-Adjusted Return
+// Field Name: Risk Adjusted Return
+// Formula: [PnL Unrealized] / [VaR 95%]
+
+// Days to Settlement
+// Field Name: Days to Settlement
+// Formula: DATEDIFF('day', TODAY(), [Settle Date])
+
+// Trade Count
+// Field Name: Trade Count
+// Formula: COUNT([Trade ID])
+
+// Average Trade Size
+// Field Name: Avg Trade Size
+// Formula: AVG([Notional CCY])
+
+// Price Change %
+// Field Name: Price Change %
+// Formula: ([Mark Price] - [Trade Price]) / [Trade Price] * 100
+
+// Volatility (simplified)
+// Field Name: Volatility
+// Formula: STDEV([Price Change %])
+
+// Sharpe Ratio (simplified)
+// Field Name: Sharpe Ratio
+// Formula: [PnL Unrealized] / [Volatility]
+
+// Maximum Drawdown
+// Field Name: Max Drawdown
+// Formula: MIN([PnL Unrealized]) - MAX([PnL Unrealized])
+
+// Correlation with Market (placeholder)
+// Field Name: Market Correlation
+// Formula: CORR([PnL Unrealized], [Market Index])
+
+// Stress Test Scenario
+// Field Name: Stress PnL
+// Formula: [Position] * [Multiplier] * ([Mark Price] * 0.9 - [Trade Price])
+
+// Liquidity Risk Score
+// Field Name: Liquidity Risk
+// Formula: IF [Asset Class] = "Equity" THEN 1
+//          ELSEIF [Asset Class] = "Currency" THEN 2
+//          ELSEIF [Asset Class] = "Commodity" THEN 3
+//          ELSE 4 END
+
+// Credit Risk Score
+// Field Name: Credit Risk
+// Formula: IF [Counterparty Rating] = "AAA" THEN 1
+//          ELSEIF [Counterparty Rating] = "AA" THEN 2
+//          ELSEIF [Counterparty Rating] = "A" THEN 3
+//          ELSEIF [Counterparty Rating] = "BBB" THEN 4
+//          ELSE 5 END
+
+// Portfolio Heat Map Color
+// Field Name: Heat Map Color
+// Formula: IF [PnL Unrealized] > 0 THEN "Green"
+//          ELSEIF [PnL Unrealized] > -10000 THEN "Yellow"
+//          ELSE "Red" END
+
+// Alert Level
+// Field Name: Alert Level
+// Formula: IF [Limit Breach] = "BREACH" THEN "HIGH"
+//          ELSEIF ABS([Exposure]) > [Limit Value] * 0.8 THEN "MEDIUM"
+//          ELSE "LOW" END
+
+// Time-based Calculations
+// Field Name: Hour of Day
+// Formula: HOUR([Asof Time])
+
+// Field Name: Day of Week
+// Formula: WEEKDAY([Asof Time])
+
+// Field Name: Trading Session
+// Formula: IF HOUR([Asof Time]) >= 9 AND HOUR([Asof Time]) < 16 THEN "Market Hours"
+//          ELSE "After Hours" END
+
+// Rolling Calculations
+// Field Name: 7-Day Avg Exposure
+// Formula: WINDOW_AVG([Exposure], -6, 0)
+
+// Field Name: 30-Day Max VaR
+// Formula: WINDOW_MAX([VaR 95%], -29, 0)
+
+// Field Name: YTD PnL
+// Formula: {FIXED YEAR([Asof Time]): SUM([PnL Unrealized])}
+
+// Conditional Formatting
+// Field Name: Exposure Color
+// Formula: IF [Exposure] > 1000000 THEN "Red"
+//          ELSEIF [Exposure] > 500000 THEN "Orange"
+//          ELSE "Green" END
+
+// Field Name: PnL Color
+// Formula: IF [PnL Unrealized] < -100000 THEN "Red"
+//          ELSEIF [PnL Unrealized] < 0 THEN "Orange"
+//          ELSE "Green" END
+
+// Aggregation Helpers
+// Field Name: Total Portfolio Exposure
+// Formula: {SUM([Exposure])}
+
+// Field Name: Total Portfolio PnL
+// Formula: {SUM([PnL Unrealized])}
+
+// Field Name: Portfolio VaR
+// Formula: {SUM([VaR 95%])}
+
+// Field Name: Breach Count
+// Formula: {SUM(IF [Limit Breach] = "BREACH" THEN 1 ELSE 0 END)}
+
+// Field Name: Breach Rate
+// Formula: [Breach Count] / {COUNT([Trade ID])}
+
+// Dashboard Parameters
+// Parameter: Confidence Level
+// Data Type: Float
+// Current Value: 0.95
+// Range: 0.90 to 0.99
+
+// Parameter: Lambda (EWMA)
+// Data Type: Float  
+// Current Value: 0.94
+// Range: 0.90 to 0.99
+
+// Parameter: Volatility Factor
+// Data Type: Float
+// Current Value: 0.02
+// Range: 0.01 to 0.05
+
+// Parameter: Lookback Days
+// Data Type: Integer
+// Current Value: 30
+// Range: 1 to 365
+
+// Dynamic VaR with Parameters
+// Field Name: Dynamic VaR
+// Formula: [Confidence Level] * [Volatility Factor] * ABS([Exposure])
+
+// Dynamic Limits with Parameters
+// Field Name: Dynamic Limit Check
+// Formula: IF ABS([Exposure]) > [Limit Value] * [Volatility Factor] THEN "BREACH" ELSE "OK" END

@@ -1,0 +1,12 @@
+# This is a placeholder for the Tableau datasource file
+# In a real implementation, this would be a binary Tableau datasource file (.tdsx)
+# The actual datasource would contain:
+# - Connections to the CSV files in data/live/ and data/seed/
+# - Data type definitions
+# - Calculated fields
+# - Default properties
+# - Refresh schedules
+
+# For demonstration purposes, this file serves as a placeholder
+# The actual Tableau datasource would be created using Tableau Desktop
+# and would connect to the CSV files with proper data types and relationships.
